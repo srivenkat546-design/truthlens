@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TruthLens project summary</title>
+<meta name="claude:search" content="A project summary report for TruthLens, a fake news detection and fact verification app. It lists the tools, datasets, data preparation, model training settings, measured results, live source checking rules, tests and limits. Laid out like a clean technical report with large figures and tables, similar to a model card or project write-up.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain technical report, numbers first, honest limits stated
+   IDEA: a Swiss timetable - figures hang in a wide left column, facts run right
+   PICTURE: the two model scores as large hanging numerals with a measured bar
+   COLOUR and TYPE: white, black, signal red, one grey; Archivo wide for numbers and titles
+   LAYOUT: strict left edge, thick top rules per section, tables that stack on phones */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#d9d9d9,#2c2c2c);--soft:light-dark(#f3f3f3,#1a1a1a);--red:#e4002b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px);max-width:1240px;margin:0 auto}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px;scroll-behavior:smooth}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}th{font-weight:700;background:var(--soft)}td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+
+<style>
+.top{border-top:10px solid var(--ink)}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:end}
+.hero h1{font-size:clamp(36px,6vw,52px);margin-bottom:14px}
+.lede{color:var(--mut);max-width:60ch;margin:0}
+.scores{display:grid;gap:22px}
+.score{display:grid;grid-template-columns:clamp(150px,18vw,210px) minmax(0,1fr);gap:16px;align-items:end;border-top:3px solid var(--ink);padding-top:10px}
+.big{font-stretch:125%;font-weight:800;font-size:clamp(40px,6vw,64px);line-height:.9;font-variant-numeric:tabular-nums;white-space:nowrap}
+.score p{margin:0 0 6px;font-size:15px}.score b{display:block}
+.meter{height:10px;background:var(--soft);margin-top:8px}.meter i{display:block;height:100%;background:var(--ink)}
+.score.warn .big{color:var(--red)}.score.warn .meter i{background:var(--red)}
+nav.scroll{display:flex;gap:6px 18px;padding:14px max(5vw,16px);border-block:1px solid var(--line);font-size:14.5px;max-width:1240px;margin:0 auto}
+nav a{color:var(--ink);text-decoration:none;white-space:nowrap;padding:10px 0}nav a:hover,nav a:focus-visible{color:var(--red);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+</style>
+<div class="top"></div>
+<header class="band hero">
+  <div>
+    <h1>TruthLens: what was used and how it was trained</h1>
+    <p class="lede">TruthLens (formerly Chaitanya Pariksha) checks a news headline, an article or a screenshot with two signals: a machine-learning score of the writing style, and a live search of news, encyclopedia and fact-check sources. All figures below come from the project's saved evaluation reports and test runs.</p>
+  </div>
+  <div class="scores" aria-label="Headline results">
+    <div class="score"><span class="big">96.55%</span><p><b>Full-article model</b>accuracy on 12,662 unseen articles<span class="meter"><i style="width:96.55%"></i></span></p></div>
+    <div class="score"><span class="big">87.12%</span><p><b>Headline model</b>accuracy on 13,961 unseen headlines and claims<span class="meter"><i style="width:87.12%"></i></span></p></div>
+    <div class="score warn"><span class="big">50.0%</span><p><b>Outside check (LIAR)</b>headline model on 798 statements labelled by truth<span class="meter"><i style="width:50%"></i></span></p></div>
+  </div>
+</header>
+<nav class="scroll" aria-label="Sections">
+  <a href="#flow">How it works</a><a href="#tools">Tools</a><a href="#data">Datasets</a><a href="#prep">Data preparation</a><a href="#article">Article model</a><a href="#headline">Headline model</a><a href="#sources">Live sources</a><a href="#app">App</a><a href="#tests">Testing</a><a href="#limits">Limits</a><a href="#next">Not yet run</a>
+</nav>
+
+<style>
+section.band{border-top:3px solid var(--ink);margin-top:clamp(20px,3vw,36px)}
+.sec{display:grid;grid-template-columns:clamp(150px,22vw,260px) minmax(0,1fr);gap:clamp(16px,3vw,40px)}
+.sec h2{font-size:clamp(24px,3vw,32px)}
+.sec .num{display:block;font-size:15px;font-weight:600;color:var(--mut);margin-bottom:8px;font-stretch:100%}
+.body>*:first-child{margin-top:0}.body p{max-width:70ch}.body h3{font-size:19px;margin:26px 0 10px}
+.body ul{padding-left:1.1em;max-width:72ch}.body li{margin:6px 0}
+.flow{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-top:1px solid var(--ink)}
+.flow li{margin:0;padding:12px 14px 14px 0;border-right:1px solid var(--line)}.flow li:last-child{border-right:0}
+.flow b{display:block;font-stretch:112%;font-size:17px;margin-bottom:4px}.flow span{color:var(--mut);font-size:14.5px}
+.note{color:var(--mut);font-size:14.5px}
+.flag{border-left:4px solid var(--red);padding:2px 0 2px 14px}
+@media(max-width:860px){.sec{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.flow li{border-right:0;border-bottom:1px solid var(--line)}}
+</style>
+
+<section class="band sec" id="flow"><h2><span class="num">1</span>How it works</h2><div class="body">
+<ol class="flow">
+<li><b>Input</b><span>Paste a headline or article, or upload a screenshot.</span></li>
+<li><b>Read the text</b><span>RapidOCR extracts text from images; the user can correct it.</span></li>
+<li><b>Writing-style score</b><span>Under 30 words goes to the headline model; longer text to the article model.</span></li>
+<li><b>Live source check</b><span>News, Wikipedia and fact-check sources searched at the same time.</span></li>
+<li><b>Verdict</b><span>Real, Fake or Uncertain, with linked evidence and a downloadable report.</span></li>
+</ol>
+<p>When live sources clearly support or contradict a claim, they decide the verdict. The writing-style score is the fallback, and the app says when it was used.</p>
+</div></section>
+
+<section class="band sec" id="tools"><h2><span class="num">2</span>Tools and technologies</h2><div class="body">
+<table class="stack"><thead><tr><th>Area</th><th>What was used</th></tr></thead><tbody>
+<tr><td>Language</td><td>Python</td></tr>
+<tr><td>Web app</td><td>Streamlit, with a custom CSS design system (liquid glass style, opening lens animation)</td></tr>
+<tr><td>Machine learning</td><td>scikit-learn (TF-IDF, Linear SVM, Logistic Regression, Naive Bayes, probability calibration), pandas, NumPy</td></tr>
+<tr><td>Saving models</td><td>joblib (.pkl files)</td></tr>
+<tr><td>Reading images</td><td>RapidOCR (ONNX runtime); Windows built-in OCR as a fallback</td></tr>
+<tr><td>Live sources</td><td>Google News RSS, Wikipedia API, GDELT news archive; optional Google Fact Check Tools and GNews (need API keys)</td></tr>
+<tr><td>Testing</td><td>pytest, Streamlit AppTest (end-to-end app tests), Playwright (screenshots)</td></tr>
+<tr><td>Hardware</td><td>Ordinary computer CPU. No GPU and no paid service were used to train or run the models.</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band sec" id="data"><h2><span class="num">3</span>Datasets</h2><div class="body">
+<table class="stack"><thead><tr><th>Dataset</th><th>Size</th><th>Contents</th><th>Used for</th></tr></thead><tbody>
+<tr><td>WELFake</td><td>72,134 rows (35,028 real, 37,106 fake); 63,303 after removing duplicates</td><td>News articles with title and body</td><td>Full-article model; its 61,652 usable titles for the headline model</td></tr>
+<tr><td>Constraint COVID-19</td><td>8,560 rows (6,420 train + 2,140 validation); 8,152 after cleaning</td><td>Short social-media claims about COVID-19</td><td>Headline and short-claim model</td></tr>
+<tr><td>LIAR (PolitiFact)</td><td>798 statements: test split, clearly true or clearly false only</td><td>Political statements rated for truth</td><td>Outside check only, never used for training</td></tr>
+<tr><td>ISOT (checked)</td><td>38,675 unique headlines</td><td>News articles</td><td>Not added: 38,670 of its headlines are already in WELFake</td></tr>
+</tbody></table>
+<p class="note">Labels in all training data: 0 = real, 1 = fake.</p>
+</div></section>
+
+<section class="band sec" id="prep"><h2><span class="num">4</span>Data preparation</h2><div class="body">
+<p>The same cleaning runs before training and before every prediction in the app.</p>
+<ul>
+<li><b>Clean the text:</b> lower-case; remove links, HTML tags, numbers and symbols; collapse spaces.</li>
+<li><b>Remove duplicates:</b> exact repeated articles and headlines are kept once.</li>
+<li><b>Group near-duplicates:</b> articles sharing the same title (4+ words) or body go in one group (62,142 groups), so copies of a story are never split between training and testing.</li>
+<li><b>Drop label conflicts:</b> texts that appear with both labels are removed.</li>
+<li><b>Headlines:</b> outlet names such as "- The New York Times" or "- Reuters" are stripped, so the model learns wording, not the source; at least 4 words required.</li>
+<li><b>Split by group:</b> 5-fold stratified group split (StratifiedGroupKFold, seed 42); one fold is the held-out test set.</li>
+<li><b>Leakage check:</b> 0 articles and 0 near-duplicate groups shared between training and test sets (measured).</li>
+</ul>
+</div></section>
+
+<section class="band sec" id="article"><h2><span class="num">5</span>Full-article model</h2><div class="body">
+<p>63,303 WELFake articles (34,519 real, 28,784 fake): 50,641 for training, 12,662 held out for testing.</p>
+<table class="stack"><thead><tr><th>Step</th><th>Setting</th></tr></thead><tbody>
+<tr><td>Features</td><td>TF-IDF of words and word pairs (1-2 grams), top 50,000 terms, in at least 2 articles, sublinear term frequency</td></tr>
+<tr><td>Models compared</td><td>Logistic Regression; Multinomial Naive Bayes; Linear SVM</td></tr>
+<tr><td>Calibration</td><td>Linear SVM wrapped in sigmoid calibration (3 folds) so its scores are usable probabilities</td></tr>
+<tr><td>Evaluation</td><td>5-fold group cross-validation plus the held-out test set</td></tr>
+<tr><td>Selection rule</td><td>0.5 x test macro F1 + 0.4 x cross-validation macro F1 - 0.1 x Brier score</td></tr>
+<tr><td>Saved as</td><td>model/fake_news_pipeline.pkl (TF-IDF + classifier in one pipeline)</td></tr>
+</tbody></table>
+<h3>Comparison on 12,662 held-out articles</h3>
+<div class="scroll"><table><thead><tr><th>Model</th><th class="n">Accuracy</th><th class="n">Macro F1</th><th class="n">ROC-AUC</th><th class="n">Brier</th><th class="n">CV accuracy</th></tr></thead><tbody>
+<tr><td>Multinomial Naive Bayes</td><td class="n">87.07%</td><td class="n">0.8701</td><td class="n">0.9386</td><td class="n">0.0991</td><td class="n">87.26% &plusmn; 0.24</td></tr>
+<tr><td>Logistic Regression</td><td class="n">95.51%</td><td class="n">0.9547</td><td class="n">0.9917</td><td class="n">0.0384</td><td class="n">95.78% &plusmn; 0.17</td></tr>
+<tr><td><b>Calibrated Linear SVM (selected)</b></td><td class="n"><b>96.55%</b></td><td class="n"><b>0.9652</b></td><td class="n"><b>0.9951</b></td><td class="n"><b>0.0252</b></td><td class="n"><b>96.89% &plusmn; 0.18</b></td></tr>
+</tbody></table></div>
+<h3>Selected model, test set results</h3>
+<div class="scroll"><table><thead><tr><th></th><th class="n">Predicted real</th><th class="n">Predicted fake</th></tr></thead><tbody>
+<tr><td>Actually real</td><td class="n">6,663 correct</td><td class="n">242 wrongly flagged</td></tr>
+<tr><td>Actually fake</td><td class="n">195 missed</td><td class="n">5,562 correct</td></tr>
+</tbody></table></div>
+<p class="note">Real: precision 97.16%, recall 96.50%. Fake: precision 95.83%, recall 96.61%.</p>
+</div></section>
+
+<section class="band sec" id="headline"><h2><span class="num">6</span>Headline and short-claim model</h2><div class="body">
+<p>69,804 unique texts (61,652 WELFake headlines + 8,152 COVID-19 claims): 55,843 for training, 13,961 held out. Same group split method.</p>
+<table class="stack"><thead><tr><th>Step</th><th>Setting</th></tr></thead><tbody>
+<tr><td>Word features</td><td>TF-IDF of words and word pairs, top 40,000 terms, in at least 2 texts</td></tr>
+<tr><td>Letter features</td><td>TF-IDF of 3-5 letter fragments (char_wb), top 35,000, in at least 3 texts</td></tr>
+<tr><td>Combined</td><td>Both feature sets joined (FeatureUnion)</td></tr>
+<tr><td>Classifier</td><td>Linear SVM (C = 0.8, balanced class weights), sigmoid calibration on 3 folds</td></tr>
+<tr><td>Saved as</td><td>model/headline_pipeline.pkl</td></tr>
+</tbody></table>
+<h3>Results on 13,961 held-out texts</h3>
+<div class="scroll"><table><thead><tr><th>Measure</th><th class="n">Value</th></tr></thead><tbody>
+<tr><td>Accuracy</td><td class="n">87.12%</td></tr><tr><td>Macro F1</td><td class="n">0.8691</td></tr><tr><td>ROC-AUC</td><td class="n">0.9435</td></tr><tr><td>Brier score</td><td class="n">0.0965</td></tr>
+<tr><td>Accuracy on WELFake headlines (12,357)</td><td class="n">86.98%</td></tr><tr><td>Accuracy on COVID-19 claims (1,604)</td><td class="n">88.22%</td></tr>
+</tbody></table></div>
+<p class="note">6,960 real and 5,203 fake correct; 749 real flagged as fake; 1,049 fake missed. Short text carries less signal, so this model is about 9 points less accurate than the article model.</p>
+</div></section>
+
+<section class="band sec" id="sources"><h2><span class="num">7</span>Live source verification</h2><div class="body">
+<ul>
+<li>Google News RSS for current coverage; Wikipedia API for background; GDELT archive when Google News finds fewer than 2 results. None need a key.</li>
+<li>Optional with your own key: Google Fact Check Tools and GNews.</li>
+<li>All sources are queried at the same time.</li>
+</ul>
+<h3>When a source counts as supporting</h3>
+<ul>
+<li>From a recognised news, government or academic outlet.</li>
+<li>Its headline shares at least 60% of the claim's key words, matched as whole words.</li>
+<li>It names the same action (for example "quitting" matches "resigns" or "steps down").</li>
+<li>Published within the last 365 days.</li>
+<li>A claim counts as supported only with 2 different publishers, or a fact-checker's true rating.</li>
+<li>Fact-check wording, or a headline denying the action, counts as contradicting.</li>
+</ul>
+<h3>How the verdict is decided</h3>
+<table class="stack"><thead><tr><th>Situation</th><th>Verdict</th></tr></thead><tbody>
+<tr><td>Sources contradict the claim and none support it</td><td>Fake / Misleading</td></tr>
+<tr><td>2+ independent sources support it and none contradict it</td><td>Real / Good news</td></tr>
+<tr><td>Sources both support and contradict it</td><td>Uncertain</td></tr>
+<tr><td>Sources searched, nothing decisive, fake-like score 70% or more</td><td>Fake (suspicious writing patterns)</td></tr>
+<tr><td>Sources searched, nothing decisive, anything else</td><td>Uncertain</td></tr>
+<tr><td>Live check off or unreachable, real-like score 65% or more</td><td>Real, marked as writing style only</td></tr>
+</tbody></table>
+<p class="note">These rules were tightened after the test claim "prime minister Modi is quitting the prime minister role" was wrongly marked as supported by a headline that only mentioned him. They are keyword rules on headlines; full articles are not read.</p>
+</div></section>
+
+<section class="band sec" id="app"><h2><span class="num">8</span>The app</h2><div class="body"><ul>
+<li>Text tab for headlines and articles; image tab for PNG, JPG, JPEG and WEBP screenshots, with editable extracted text.</li>
+<li>Verdict panel with a text label and a distinct icon for each state, and which signal the verdict rests on.</li>
+<li>Separate panels for the writing-style score and the source check; evidence explorer linking every source.</li>
+<li>Model insights page that reads every metric from the saved evaluation reports.</li>
+<li>Downloadable Markdown report and a copyable summary.</li>
+<li>Speed: 250 headlines scored in 0.8 s instead of 8.3 s; source checks 2 to 4 times faster by querying in parallel.</li>
+</ul></div></section>
+
+<section class="band sec" id="tests"><h2><span class="num">9</span>Testing</h2><div class="body"><ul>
+<li>69 automated tests: cleaning, both models, source checks, matching rules, verdict rules, the full app (real, fake and uncertain results, image upload, report download, reset) and the Model insights page.</li>
+<li>66 run without PyTorch; 3 more check the optional transformer code and need PyTorch.</li>
+<li>The rewritten backend was checked against the original on 370 real texts and 78 source-check scenarios: identical results apart from two intended fixes.</li>
+</ul></div></section>
+
+<section class="band sec" id="limits"><h2><span class="num">10</span>Honest limits</h2><div class="body">
+<p class="flag"><b>Outside check:</b> on 798 LIAR statements it never saw, the headline model scored 50.0%. Always answering "real" would score 57.6%. LIAR is labelled by truth, not by writing style, so wording alone does not reveal truth.</p>
+<ul>
+<li>The true headline "NASA confirms discovery of water ice on the sunlit surface of the Moon" scores 85.3% fake-like.</li>
+<li>Test articles come from the same collections as the training data; accuracy on today's news has not been measured and is likely lower.</li>
+<li>Source checks use keyword rules on headlines and do not read full articles.</li>
+<li>Models were trained on English text only.</li>
+</ul></div></section>
+
+<section class="band sec" id="next"><h2><span class="num">11</span>Prepared but not yet run</h2><div class="body">
+<p>Written and tested with small stand-in models, but not trained or measured. No results should be quoted for them.</p>
+<ul>
+<li><b>Fine-tuned DistilBERT headline model:</b> Colab notebook and script ready (3 epochs, learning rate 3e-5, batch size 32, 64 tokens). Colab training was not completed.</li>
+<li><b>Headline-reading model:</b> a ready-made language-inference model (cross-encoder/nli-distilroberta-base) that judges whether a headline agrees with, disputes or is unrelated to a claim. One download of about 330 MB.</li>
+<li><b>Online deployment:</b> the app runs on a local computer only.</li>
+</ul></div></section>
+
+<footer class="band note">TruthLens project summary. Figures from model/evaluation_report.json, model/headline_evaluation_report.json, the training scripts and measured test runs.</footer>
+</body>
+</html>

@@ -1,0 +1,196 @@
+{
+  "generated_at_utc": "2026-12-05T08:36:58.291300+00:00",
+  "dataset": {
+    "source": "WELFake_Dataset.csv",
+    "deduplicated_records": 63303,
+    "near_duplicate_groups": 62142,
+    "train_records": 50641,
+    "test_records": 12662,
+    "exact_text_overlap": 0,
+    "near_duplicate_group_overlap": 0,
+    "label_mapping": {
+      "0": "Real News",
+      "1": "Fake News"
+    },
+    "label_distribution": {
+      "0": 34519,
+      "1": 28784
+    }
+  },
+  "selected_model": "Calibrated Linear SVM",
+  "selection_criterion": "0.5 * holdout_macro_f1 + 0.4 * cv_macro_f1_mean - 0.1 * brier_score",
+  "model_comparisons": [
+    {
+      "model_name": "Logistic Regression",
+      "accuracy": 0.9550623914073606,
+      "macro_precision": 0.9544281033863894,
+      "macro_recall": 0.9550437039969099,
+      "macro_f1": 0.9547212889708832,
+      "fake_precision": 0.9467791939373063,
+      "fake_recall": 0.9548375890220601,
+      "fake_f1": 0.9507913171322321,
+      "real_precision": 0.9620770128354725,
+      "real_recall": 0.9552498189717596,
+      "real_f1": 0.9586512608095342,
+      "roc_auc": 0.9916858197500835,
+      "brier_score": 0.038394727519855426,
+      "confusion_matrix": [
+        [
+          6596,
+          309
+        ],
+        [
+          260,
+          5497
+        ]
+      ],
+      "cv_folds": 5,
+      "cv_accuracy_mean": 0.9578377878830612,
+      "cv_accuracy_std": 0.001713367011990205,
+      "cv_macro_f1_mean": 0.9575107979184032,
+      "cv_macro_f1_std": 0.0017232067043865193
+    },
+    {
+      "model_name": "Multinomial Naive Bayes",
+      "accuracy": 0.8707155267730217,
+      "macro_precision": 0.869431236969597,
+      "macro_recall": 0.8717593680935227,
+      "macro_f1": 0.8701233399729851,
+      "fake_precision": 0.8404958677685951,
+      "fake_recall": 0.8832725377800938,
+      "fake_f1": 0.86135343440332,
+      "real_precision": 0.8983666061705989,
+      "real_recall": 0.8602461984069515,
+      "real_f1": 0.87889324554265,
+      "roc_auc": 0.9385543928073206,
+      "brier_score": 0.09911595191898177,
+      "confusion_matrix": [
+        [
+          5940,
+          965
+        ],
+        [
+          672,
+          5085
+        ]
+      ],
+      "cv_folds": 5,
+      "cv_accuracy_mean": 0.87256527301679,
+      "cv_accuracy_std": 0.002433630595164732,
+      "cv_macro_f1_mean": 0.8720021157334641,
+      "cv_macro_f1_std": 0.002407816068076051
+    },
+    {
+      "model_name": "Calibrated Linear SVM",
+      "accuracy": 0.9654872847891328,
+      "macro_precision": 0.9649353358741942,
+      "macro_recall": 0.9655405622120199,
+      "macro_f1": 0.965224351693458,
+      "fake_precision": 0.9583046175051688,
+      "fake_recall": 0.9661281917665451,
+      "fake_f1": 0.9622005016867053,
+      "real_precision": 0.9715660542432196,
+      "real_recall": 0.9649529326574946,
+      "real_f1": 0.9682482017002108,
+      "roc_auc": 0.9950793272856002,
+      "brier_score": 0.025190053699696402,
+      "confusion_matrix": [
+        [
+          6663,
+          242
+        ],
+        [
+          195,
+          5562
+        ]
+      ],
+      "cv_folds": 5,
+      "cv_accuracy_mean": 0.9689115271835561,
+      "cv_accuracy_std": 0.0018435266065225072,
+      "cv_macro_f1_mean": 0.9686707368351486,
+      "cv_macro_f1_std": 0.0018549954753776972
+    }
+  ],
+  "sample_misclassifications": [
+    {
+      "test_position": 10657,
+      "true_label": 0,
+      "true_name": "Real News",
+      "predicted_label": 1,
+      "predicted_name": "Fake News",
+      "confidence": 0.9996763597764149,
+      "word_count": 366,
+      "text_preview": "wake up america our country is upside down folks i work hard to be the common sense voice for you in a growingly crazy america we are taking in thousands of refugees from muslim countries without any idea who they are or"
+    },
+    {
+      "test_position": 10353,
+      "true_label": 0,
+      "true_name": "Real News",
+      "predicted_label": 1,
+      "predicted_name": "Fake News",
+      "confidence": 0.9985099587354606,
+      "word_count": 28,
+      "text_preview": "clinton camp in damage control mode over top secret emails the latest revelations on hillary s emails again point to one thing she is disqualified from being president"
+    },
+    {
+      "test_position": 328,
+      "true_label": 1,
+      "true_name": "Fake News",
+      "predicted_label": 0,
+      "predicted_name": "Real News",
+      "confidence": 0.9979641210965206,
+      "word_count": 6970,
+      "text_preview": "the ruthlessly effective rebranding of europe s new far right the ruthlessly effective rebranding of europe s new far right sasha polakow suransky guardian november in april jean marie le pen stunned all of europe by def"
+    },
+    {
+      "test_position": 8636,
+      "true_label": 0,
+      "true_name": "Real News",
+      "predicted_label": 1,
+      "predicted_name": "Fake News",
+      "confidence": 0.9959786178545317,
+      "word_count": 290,
+      "text_preview": "trump called it months ago anthony weiner threatens national security the fbi announced friday it had uncovered news emails related to its investigation of former secretary of state hillary clinton s handling of classifi"
+    },
+    {
+      "test_position": 1231,
+      "true_label": 0,
+      "true_name": "Real News",
+      "predicted_label": 1,
+      "predicted_name": "Fake News",
+      "confidence": 0.9956898301611701,
+      "word_count": 793,
+      "text_preview": "what do voters see in trump his authentic phoniness the chances of donald trump becoming the republican nominee for president have gone from impossible to probable while hillary clinton s chances of being the democrat ha"
+    },
+    {
+      "test_position": 7479,
+      "true_label": 1,
+      "true_name": "Fake News",
+      "predicted_label": 0,
+      "predicted_name": "Real News",
+      "confidence": 0.9954177293883683,
+      "word_count": 547,
+      "text_preview": "north korea threatens sacred nuclear war against israel if this country continue supporting isis email north korea s foreign ministry slammed the shamelessness of israel on friday calling the jewish state a rogue group t"
+    },
+    {
+      "test_position": 2162,
+      "true_label": 0,
+      "true_name": "Real News",
+      "predicted_label": 1,
+      "predicted_name": "Fake News",
+      "confidence": 0.9949670479075953,
+      "word_count": 195,
+      "text_preview": "do trump s groping clinton s lying amp johnson s honesty disqualify them from the presidency it s like we re testing the proposition that candidates themselves don t matter that the only thing that matters is their party"
+    },
+    {
+      "test_position": 9682,
+      "true_label": 1,
+      "true_name": "Fake News",
+      "predicted_label": 0,
+      "predicted_name": "Real News",
+      "confidence": 0.9947392130932319,
+      "word_count": 824,
+      "text_preview": "duterte still spiking us on asian political tour duterte still spiking us on asian political tour october duterte still spiking us on asian political tour philippine president rodrigo duterte sought to assure japan on we"
+    }
+  ]
+}

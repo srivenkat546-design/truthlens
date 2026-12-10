@@ -1,0 +1,10 @@
+# Optional. Needed only for the two transformer features:
+#   1. the fine-tuned headline model (model/transformer_headline/, trained with colab/train_transformer.py)
+#   2. the headline-reading model (model/stance_nli/, fetched with download_stance_model.py)
+# The app runs without these and falls back to the TF-IDF models and keyword rules.
+#
+# On a laptop without an NVIDIA GPU, install the smaller CPU build of PyTorch first:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch>=2.2
+transformers>=4.40
+safetensors>=0.4
