@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.streamlit/secrets.toml
+data/WELFake_Dataset.csv
+colab_bundle.zip
+model/transformer_headline/
+model/stance_nli/
